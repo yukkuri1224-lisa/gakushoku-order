@@ -141,7 +141,7 @@ describe('メニュー検索', () => {
     expect(el.textContent).toContain('見つかりませんでした')
     type(searchBox(el), '')
     expect(el.textContent).toContain('ランチA')
-    expect(tab(el, '食堂メニュー')).toBeTruthy()
+    expect(el.querySelector('[aria-label="ジャンル"]')).not.toBeNull()
   })
 })
 
