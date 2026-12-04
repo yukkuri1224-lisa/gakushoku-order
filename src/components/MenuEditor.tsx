@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { MENU_CATEGORIES, MENU_IMAGES, OPTION_PRESETS, type MenuItem } from '@/data/menu'
 import { MenuThumb } from '@/components/MenuThumb'
+import { PriceBulkEditor } from '@/components/PriceBulkEditor'
 import { CloseIcon } from '@/components/icons'
 import { validateMenuInput, yomiFromName, type MenuInputErrors } from '@/lib/menu'
 import { resizeImageToDataUrl } from '@/lib/resizeImage'
@@ -29,6 +30,7 @@ export function MenuEditor() {
   const menu = useMenu()
   const [editing, setEditing] = useState<{ item: MenuItem | null } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [bulk, setBulk] = useState(false)
 
   const move = async (id: string, dir: -1 | 1) => {
     setError(null)
@@ -44,13 +46,22 @@ export function MenuEditor() {
     <section aria-label="メニュー管理">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-sub">変更は、すぐ学生のメニューに反映されます。</p>
-        <button
-          type="button"
-          onClick={() => setEditing({ item: null })}
-          className="h-11 rounded-full bg-brand px-5 text-sm font-bold text-white shadow-float"
-        >
-          ＋ メニューを追加
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setBulk(true)}
+            className="h-11 rounded-full border border-ink-line bg-white px-4 text-sm font-bold"
+          >
+            値段をまとめて変える
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditing({ item: null })}
+            className="h-11 rounded-full bg-brand px-5 text-sm font-bold text-white shadow-float"
+          >
+            ＋ メニューを追加
+          </button>
+        </div>
       </div>
       {error && (
         <p role="alert" className="mt-3 rounded-xl bg-danger/10 px-4 py-3 text-sm font-bold text-danger">
@@ -119,6 +130,8 @@ export function MenuEditor() {
           </section>
         )
       })}
+
+      {bulk && <PriceBulkEditor onClose={() => setBulk(false)} />}
 
       {editing && (
         <MenuItemForm

@@ -10,6 +10,8 @@ import { cartCount, cartTotal, useCartStore } from '@/store/cart'
 import { useDiningStore } from '@/store/dining'
 import { useOrderPrefs } from '@/store/orderPrefs'
 import { RadioCards } from '@/components/RadioCards'
+import { isHotSnack } from '@/data/menu'
+import { useMenu } from '@/store/menu'
 import { PayNoticeDialog } from '@/components/PayNoticeDialog'
 import { currentDraft } from '@/lib/orderDraft'
 import { formatPickup, isPickupValid, pickupSlots } from '@/lib/pickup'
@@ -50,6 +52,7 @@ export function CheckoutPage() {
   const orderer = useOrderPrefs((s) => s.orderer)
   const setOrderer = useOrderPrefs((s) => s.setOrderer)
   const soldOut = useSoldOut()
+  const menu = useMenu()
 
   // 選べる受け取り時間は時刻とともに変わるので、30 秒ごとに読み直す
   const [now, setNow] = useState(() => new Date())
@@ -75,8 +78,14 @@ export function CheckoutPage() {
   const total = cartTotal(items)
   const count = cartCount(items)
   const hasSoldOut = items.some((i) => i.menuItemId !== undefined && soldOut.has(i.menuItemId))
+  // ホットスナックはお持ち帰りだけ
+  const hotSnackInEatIn =
+    dining === 'eat_in' &&
+    items.some((i) => menu.some((m) => m.id === i.menuItemId && isHotSnack(m)))
   const blockedReason = hasSoldOut
     ? '売り切れの商品を削除してください'
+    : hotSnackInEatIn
+      ? 'ホットスナックはお持ち帰りだけです'
     : !dining
       ? 'ご利用方法を選んでください'
       : !pickupValid

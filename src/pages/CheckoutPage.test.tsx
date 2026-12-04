@@ -153,3 +153,13 @@ describe('支払いの前の注意', () => {
     expect(document.querySelector('[role="alertdialog"]')).toBeNull()
   })
 })
+
+describe('ホットスナックと店内', () => {
+  it('店内で食べるのに、カートにホットスナックがあると支払えず、理由を出す', () => {
+    useCartStore.setState({ items: [{ menuItemId: 'takoyaki', name: 'たこ焼き', price: 270, quantity: 1 }] })
+    useDiningStore.setState({ option: 'eat_in' })
+    const el = render()
+    expect(findButton(el, 'ホットスナックはお持ち帰りだけです')!.disabled).toBe(true)
+  })
+})
+

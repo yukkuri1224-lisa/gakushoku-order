@@ -127,3 +127,32 @@ describe('メニュー管理', () => {
     expect(button(el, 'ランチBを上へ').disabled).toBe(true)
   })
 })
+
+describe('値段をまとめて変える（原材料が高くなったとき）', () => {
+  it('ジャンルを選んで「+20円」を当てはめ、確かめてから保存する（ほかのジャンルは変わらない）', async () => {
+    const el = render()
+    act(() => button(el, '値段をまとめて変える').click())
+    choose(dialog().querySelector('#bulk-target') as HTMLSelectElement, 'カレー')
+    type(dialog().querySelector('#bulk-amount') as HTMLInputElement, '20')
+    act(() => button(dialog(), '当てはめる').click())
+    // 保存する前に、新しい値段を確かめられる
+    expect((dialog().querySelector('input[aria-label="カツカレーの新しい値段"]') as HTMLInputElement).value).toBe('600')
+    await act(async () => button(dialog(), '3品の値段を保存').click())
+    expect(item('curry')?.price).toBe(500)
+    expect(item('katsu_curry')?.price).toBe(600)
+    expect(item('ramen')?.price).toBe(430)
+  })
+
+  it('% で上げると 10 円単位に切り上げ、1 品ずつ手で直すこともできる', async () => {
+    const el = render()
+    act(() => button(el, '値段をまとめて変える').click())
+    choose(dialog().querySelector('#bulk-mode') as HTMLSelectElement, 'percent')
+    type(dialog().querySelector('#bulk-amount') as HTMLInputElement, '5')
+    act(() => button(dialog(), '当てはめる').click())
+    expect((dialog().querySelector('input[aria-label="カレーライスの新しい値段"]') as HTMLInputElement).value).toBe('510')
+    type(dialog().querySelector('input[aria-label="ラーメンの新しい値段"]') as HTMLInputElement, '450')
+    await act(async () => button(dialog(), `${MENU.length}品の値段を保存`).click())
+    expect(item('curry')?.price).toBe(510)
+    expect(item('ramen')?.price).toBe(450)
+  })
+})

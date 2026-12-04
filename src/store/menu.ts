@@ -103,3 +103,9 @@ export async function moveMenuItem(id: string, dir: -1 | 1): Promise<void> {
     { item: other, sortOrder: mine },
   ])
 }
+
+/** 何品かをまとめて保存（値段をまとめて変えるときなど。並び順はそのまま） */
+export async function saveMenuItems(items: MenuItem[]): Promise<void> {
+  const { sortOrders } = useMenuStore.getState()
+  await saveEntries(items.map((item) => ({ item, sortOrder: sortOrders[item.id] ?? 0 })))
+}

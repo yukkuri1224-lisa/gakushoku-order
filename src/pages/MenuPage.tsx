@@ -39,9 +39,16 @@ export function MenuPage() {
   const showToast = useToast((s) => s.show)
   const soldOut = useSoldOut()
   const allItems = useMenu()
-  const menu = useMemo(() => visibleMenu(allItems), [allItems])
+  // ホットスナックはお持ち帰りのときだけ（店内で食べるときは出さない）
+  const takeout = dining === 'takeout'
+  const menu = useMemo(
+    () => visibleMenu(allItems).filter((m) => takeout || !isHotSnack(m)),
+    [allItems, takeout],
+  )
   const [openItem, setOpenItem] = useState<MenuItem | null>(null)
-  const [frame, setFrame] = useState<Frame>('meal')
+  const [chosenFrame, setFrame] = useState<Frame>('meal')
+  const frame: Frame = takeout ? chosenFrame : 'meal'
+  const frames = takeout ? FRAMES : FRAMES.filter((f) => f.id === 'meal')
   const [genre, setGenre] = useState(ALL)
   const [query, setQuery] = useState('')
   const chipsRef = useRef<HTMLDivElement>(null)
@@ -167,25 +174,28 @@ export function MenuPage() {
           <>
             {/* 枠（食堂メニュー／ホットスナック）とジャンルの絞り込み。スクロールしてもヘッダーの下に残る */}
             <div ref={chipsRef} className="sticky top-[57px] z-20 bg-cream/95 backdrop-blur">
-              <div role="tablist" aria-label="メニューの枠" className="flex gap-1 px-4 pt-3">
-                {FRAMES.map((f) => {
-                  const active = f.id === frame
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => selectFrame(f.id)}
-                      className={`h-11 flex-1 rounded-full text-[15px] font-bold transition-colors ${
-                        active ? 'bg-ink text-white' : 'bg-white text-ink shadow-card'
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  )
-                })}
-              </div>
+              {/* 枠が 1 つだけ（店内で食べる）のときはタブを出さない */}
+              {frames.length > 1 && (
+                <div role="tablist" aria-label="メニューの枠" className="flex gap-1 px-4 pt-3">
+                  {frames.map((f) => {
+                    const active = f.id === frame
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => selectFrame(f.id)}
+                        className={`h-11 flex-1 rounded-full text-[15px] font-bold transition-colors ${
+                          active ? 'bg-ink text-white' : 'bg-white text-ink shadow-card'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
               {frame === 'meal' ? (
                 <div
                   role="group"

@@ -70,6 +70,7 @@ const searchBox = (el: HTMLElement) => el.querySelector('input[type="search"]') 
 
 describe('メニュー画面の枠とジャンル', () => {
   it('「食堂メニュー」と「ホットスナック」の枠に分け、最初は食堂メニュー（ジャンルは すべて・定食・麺類・カレー）', () => {
+    useDiningStore.setState({ option: 'takeout' })
     const el = render()
     expect(tab(el, '食堂メニュー').getAttribute('aria-selected')).toBe('true')
     expect(tab(el, 'ホットスナック').getAttribute('aria-selected')).toBe('false')
@@ -86,6 +87,7 @@ describe('メニュー画面の枠とジャンル', () => {
   })
 
   it('ホットスナックの枠では、ホットスナックだけを出す', () => {
+    useDiningStore.setState({ option: 'takeout' })
     const el = render()
     act(() => tab(el, 'ホットスナック').click())
     expect(tab(el, 'ホットスナック').getAttribute('aria-selected')).toBe('true')
@@ -108,6 +110,7 @@ describe('メニュー画面の枠とジャンル', () => {
 
   it('売り切れの商品は「売り切れ」と出し、押せない', async () => {
     await getSoldOutRepository().setSoldOut(todayKey(), 'takoyaki', true)
+    useDiningStore.setState({ option: 'takeout' })
     const el = render()
     act(() => tab(el, 'ホットスナック').click())
     const card = [...el.querySelectorAll('button')].find((b) =>
@@ -122,6 +125,7 @@ describe('メニュー画面の枠とジャンル', () => {
 
 describe('メニュー検索', () => {
   it('食堂メニューとホットスナックの両方から探し、件数を出す', () => {
+    useDiningStore.setState({ option: 'takeout' })
     const el = render()
     type(searchBox(el), 'からあげ')
     expect(el.textContent).toContain('唐揚カレー')
@@ -203,6 +207,23 @@ describe('メニュー画面の上と、上に戻るボタン', () => {
     act(() => top.click())
     expect(scrolledTo).toEqual({ top: 0, behavior: 'smooth' })
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+  })
+})
+
+describe('ホットスナックはお持ち帰りだけ', () => {
+  it('店内で食べるときは、ホットスナックの枠を出さず、検索にも出さない', () => {
+    const el = render()
+    expect(el.querySelector('[role="tablist"]')).toBeNull()
+    type(searchBox(el), 'ぽてと')
+    expect(el.textContent).toContain('見つかりませんでした')
+  })
+
+  it('お持ち帰りなら、ホットスナックの枠を出す（値段はそのまま）', () => {
+    useDiningStore.setState({ option: 'takeout' })
+    const el = render()
+    act(() => tab(el, 'ホットスナック').click())
+    expect(el.textContent).toContain('たこ焼き')
+    expect(el.textContent).toContain('¥270')
   })
 })
 
