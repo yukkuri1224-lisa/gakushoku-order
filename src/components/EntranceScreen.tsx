@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { MealgoLogo } from '@/components/Logo'
+import { LegalLinks } from '@/pages/LegalPage'
 
 // 入口の画面（学生のログイン・合言葉、スタッフの合言葉で共通）。
 // 落ち着いた地に、mealgo のロゴ・見出し・入力やボタンだけを置く（オレンジはロゴとボタンだけ）。
@@ -35,6 +36,7 @@ export function EntranceScreen({
         >
           {footer.label}
         </Link>
+        <LegalLinks />
       </div>
     </div>
   )

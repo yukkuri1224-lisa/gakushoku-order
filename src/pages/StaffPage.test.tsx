@@ -301,4 +301,12 @@ describe('厨房ボードの入口（スタッフのアカウント）', () => {
     await act(async () => google.click())
     expect(called).toBe(true)
   })
+
+  it('スマホの幅でも、厨房ボードから注文画面（最初の画面）へ戻れる', () => {
+    const el = renderGate({ status: 'signedIn', email: 'kitchen@example.com', uid: 'k1', student: false, staff: true })
+    const back = [...el.querySelectorAll('header a')].find((a) => a.getAttribute('href') === '/') as HTMLElement
+    expect(back).toBeDefined()
+    expect(back.className).not.toMatch(/(^|\s)hidden(\s|$)/)
+  })
 })
+

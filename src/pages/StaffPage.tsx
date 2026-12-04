@@ -225,9 +225,10 @@ function StaffBoard({
           </div>
           <div className="flex items-center gap-2">
             <SoundButton />
+            {/* スマホの幅でも出す（以前は隠れていて、最初の画面に戻れなかった） */}
             <Link
               to="/"
-              className="hidden h-11 items-center text-sm text-ink-sub underline underline-offset-4 sm:flex"
+              className="flex h-11 shrink-0 items-center whitespace-nowrap px-1 text-sm text-ink-sub underline underline-offset-4"
             >
               注文画面へ
             </Link>

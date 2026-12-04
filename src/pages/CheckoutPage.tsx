@@ -370,6 +370,12 @@ export function CheckoutPage() {
           )}
           <ul className="list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-ink-sub">
             <li>注文を確定すると支払いが行われます。確定後のキャンセル・変更はできません。</li>
+            <li>
+              注文すると、
+              <Link to="/terms" className="underline underline-offset-2">利用規約</Link>と
+              <Link to="/privacy" className="underline underline-offset-2">プライバシーポリシー</Link>
+              に同意したものとします。
+            </li>
             <li>受け取りの際は、カウンターで注文番号をお伝えください。</li>
           </ul>
         </div>

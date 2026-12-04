@@ -6,6 +6,7 @@ import { AccountLine } from '@/components/AccountLine'
 import { InstallGuide } from '@/components/InstallGuide'
 import { NotifyCard } from '@/components/NotifyCard'
 import { NotifyPrompt } from '@/components/NotifyPrompt'
+import { LegalLinks } from '@/pages/LegalPage'
 import { ChevronRightIcon, DiningIcon } from '@/components/icons'
 import { useDiningStore } from '@/store/dining'
 import { DINING_LABEL, type DiningOption } from '@/types/order'
@@ -92,6 +93,7 @@ export function DiningPage() {
           >
             食堂スタッフの方はこちら
           </Link>
+          <LegalLinks />
         </div>
       </main>
       <NotifyPrompt onAnswered={() => setNotifyKey((k) => k + 1)} />

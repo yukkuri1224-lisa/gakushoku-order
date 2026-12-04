@@ -5,6 +5,7 @@ import { MenuPage } from '@/pages/MenuPage'
 import { CheckoutPage } from '@/pages/CheckoutPage'
 import { OrderStatusPage } from '@/pages/OrderStatusPage'
 import { StaffPage } from '@/pages/StaffPage'
+import { PrivacyPage, TermsPage } from '@/pages/LegalPage'
 import { RequireLogin, RequireSchoolAccount, WhenStudent } from '@/components/RequireLogin'
 import { RequireDining } from '@/components/RequireDining'
 import { PaymentModalHost } from '@/components/PaymentModalHost'
@@ -45,6 +46,8 @@ export default function App() {
           }
         />
         <Route path="/staff" element={<StaffPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 

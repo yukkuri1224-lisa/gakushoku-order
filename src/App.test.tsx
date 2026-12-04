@@ -73,3 +73,20 @@ describe('PayPay から戻ったとき', () => {
   })
 })
 
+
+describe('利用規約・プライバシーポリシー', () => {
+  it('ログインしていなくても読める', () => {
+    const terms = renderAt('/terms')
+    expect(terms).toContain('利用規約')
+    expect(terms).toContain('第1条')
+    const privacy = renderAt('/privacy')
+    expect(privacy).toContain('プライバシーポリシー')
+    expect(privacy).toContain('集める情報')
+  })
+
+  it('入口の画面から両方へのリンクがある', () => {
+    const top = renderAt('/')
+    expect(top).toContain('利用規約')
+    expect(top).toContain('プライバシーポリシー')
+  })
+})
